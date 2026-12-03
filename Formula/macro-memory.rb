@@ -1,10 +1,18 @@
-# Homebrew formula锛氳鐨勬槸鍗曟枃浠朵簩杩涘埗锛屼笉鎷?Node銆?#
-# 杩欎唤鏂囦欢鐢?`node tools/gen-formula.mjs --apply --sums <鐩綍>` 鐢熸垚锛?# 鎵嬫敼鍙敼 desc / caveats 杩欑被鏂囨鈥斺€旂増鏈彿涓庡洓涓?sha256 鏄亴杩涙潵鐨勩€?#
-# 涓轰粈涔堣蛋鍗曟枃浠惰€屼笉鏄?`depends_on "node"` + npm 鍖咃細
-#   - 瑁呬簡 Node 涔熶笉浠ｈ〃鏈?node:sqlite锛?2.5 鎵嶆湁锛屾垜浠殑 engines 鍐?24锛夛紝
-#     鍦?formula 閲屽垽瀹夸富鐗堟湰銆佸垽澶辫触鍐嶈浜鸿 node锛屾瘮鐩存帴涓嶅彂 Node 渚濊禆楹荤儲寰楀锛?#   - 鍗曟枃浠朵骇鐗╂槸 mac/linux 鍚勪竴浠姐€佷綋绉?92 MB锛宐rew 鐨勭紦瀛樹笌鍗囩骇璺緞澶╃劧閫傚悎锛?#   - 鐢ㄦ埛 `brew install` 瀹屽氨鑳?`macro-memory mcp`锛屾満鍣ㄤ笂涓嶅繀鍏堟湁 Node銆?#
-# 鍗犱綅绗?__SHA256_鈥_ 鍙細鍦ㄣ€岄偅涓钩鍙扮殑浜х墿杩樻病鎵撳嚭鏉ャ€嶆椂鐣欑潃锛?# gen-formula 璇诲埌 SHA256SUMS 閲屾湁鐨勫钩鍙板氨鏇挎崲锛岃涓嶅埌灏变繚鐣欏崰浣嶅苟鍦ㄦ姤鍛婇噷鐐瑰悕銆?class MacroMemory < Formula
-  desc "Local memory layer for any agent 鈥?one library, every host"
+# Homebrew formula：装的是单文件二进制，不拖 Node。
+#
+# 这份文件由 `node tools/gen-formula.mjs --apply --sums <目录>` 生成，
+# 手改只改 desc / caveats 这类文案——版本号与四个 sha256 是灌进来的。
+#
+# 为什么走单文件而不是 `depends_on "node"` + npm 包：
+#   - 装了 Node 也不代表有 node:sqlite（22.5 才有，我们的 engines 写 24），
+#     在 formula 里判宿主版本、判失败再让人装 node，比直接不发 Node 依赖麻烦得多；
+#   - 单文件产物是 mac/linux 各一份、体积 92 MB，brew 的缓存与升级路径天然适合；
+#   - 用户 `brew install` 完就能 `macro-memory mcp`，机器上不必先有 Node。
+#
+# 占位符 __SHA256_…__ 只会在「那个平台的产物还没打出来」时留着；
+# gen-formula 读到 SHA256SUMS 里有的平台就替换，读不到就保留占位并在报告里点名。
+class MacroMemory < Formula
+  desc "Local memory layer for any agent — one library, every host"
   homepage "https://github.com/hanhan9999999999999999999/dsh-macro-memory"
   version "0.32.1"
   license "MIT"
@@ -34,25 +42,30 @@
   end
 
   def install
-    # 姣忎釜骞冲彴鐨勪骇鐗╁悕鍙樊鏈€鍚庨偅鎴紝鍙栧埌鍝釜瑁呭摢涓€?    binary = Dir["macro-memory-*"].reject { |f| f.end_with?(".zip") }.first
-    odie "杩欎釜骞冲彴娌℃湁鍖归厤鐨勪骇鐗╋紙鍖呴噷鍙湁锛?{(Dir['*']).join(', ')}锛? if binary.nil?
+    # 每个平台的产物名只差最后那截，取到哪个装哪个。
+    binary = Dir["macro-memory-*"].reject { |f| f.end_with?(".zip") }.first
+    odie "这个平台没有匹配的产物（包里只有：#{(Dir['*']).join(', ')}）" if binary.nil?
     bin.install binary => "macro-memory"
   end
 
   def caveats
     <<~EOS
-      鎺ヨ繘瀹夸富锛堜换閫変竴涓級锛?
-        Codex / Claude Code / Cursor 鐨?MCP 閰嶇疆閲屽姞锛?          "command": "macro-memory", "args": ["mcp"]
+      接进宿主（任选一个）：
 
-      DSH 閲岃鎻掍欢锛堣繖鏉′笉鐢?brew锛夛細
+        Codex / Claude Code / Cursor 的 MCP 配置里加：
+          "command": "macro-memory", "args": ["mcp"]
+
+      DSH 里装插件（这条不用 brew）：
           npx -y dsh-macro-memory
 
-      搴撻粯璁よ惤鍦ㄦ暟鎹洰褰曪紝涓?DSH 鎻掍欢鍏辩敤鍚屼竴浠斤細
-          macro-memory doctor     # 鐪嬩竴鐪肩増鏈€佸簱浣嶇疆銆佷俊浠荤姸鎬?    EOS
+      库默认落在数据目录，与 DSH 插件共用同一份：
+          macro-memory doctor     # 看一眼版本、库位置、信任状态
+    EOS
   end
 
   test do
-    # brew audit 瑕佹眰 formula 鑳借嚜娴嬶紱杩欎袱鏉′篃鏄敤鎴锋嬁鍒版墜鏈€鍏堟暡鐨勪袱鏉°€?    assert_match version.to_s, shell_output("#{bin}/macro-memory --version")
+    # brew audit 要求 formula 能自测；这两条也是用户拿到手最先敲的两条。
+    assert_match version.to_s, shell_output("#{bin}/macro-memory --version")
     assert_match "mcp", shell_output("#{bin}/macro-memory --help")
   end
 end
