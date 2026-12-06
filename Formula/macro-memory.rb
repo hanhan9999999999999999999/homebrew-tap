@@ -14,30 +14,30 @@
 class MacroMemory < Formula
   desc "Local memory layer for any agent — one library, every host"
   homepage "https://github.com/hanhan9999999999999999999/dsh-macro-memory"
-  version "0.51.0"
+  version "0.52.0"
   license "MIT"
 
   on_macos do
     on_arm do
       url "https://github.com/hanhan9999999999999999999/dsh-macro-memory/releases/download/v#{version}/macro-memory-mac-arm64"
-      sha256 "09dfb67565599b605221e061bb46a1bffbb062b37e23de11139335ad17785a00"
+      sha256 "5d653a36acdbcc677df06c66977a25a0874cd7cb7fbe44c3c6a18754dd623a53"
     end
 
     on_intel do
       url "https://github.com/hanhan9999999999999999999/dsh-macro-memory/releases/download/v#{version}/macro-memory-mac-x64"
-      sha256 "d9f124a6fc08862a8482473ef1993abd6f7959df8f5c3d893b85df7095adbc8e"
+      sha256 "58d34686c2b4bb7955e917138ecbc17e25f7aa958fdd192f8670a30fd740891d"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/hanhan9999999999999999999/dsh-macro-memory/releases/download/v#{version}/macro-memory-linux-arm64"
-      sha256 "6926e70195d4b68b112e93878500ec66c8049d6fdd7ae099270397a1ffb6ebfb"
+      sha256 "f156496e62e83f3b19740489988b8b4c766509c7fc4a1ffdfe293f1cc7c99855"
     end
 
     on_intel do
       url "https://github.com/hanhan9999999999999999999/dsh-macro-memory/releases/download/v#{version}/macro-memory-linux-x64"
-      sha256 "36325f635c1e1a81ac5b255db2537b075b4ec1caeaee9cba46d16b4f059b6f47"
+      sha256 "9e281cfddba781b000ede0a5199d12c937c198300edab7c2080275ea05fd5f76"
     end
   end
 
